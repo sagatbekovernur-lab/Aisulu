@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Ұзату тойына шақырамыз!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Marck+Script&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --white:#ffffff;
+    --ivory:#FBF7EF;
+    --beige:#F1E6CC;
+    --gold:#C9A961;
+    --gold-deep:#A2803E;
+    --gold-soft:#E7D6AC;
+    --charcoal:#2C2620;
+    --taupe:#8B7A5E;
+    --heart:#C97B72;
+    --shadow: 0 20px 50px rgba(44,38,32,0.09);
+    --shadow-soft: 0 8px 24px rgba(44,38,32,0.06);
+    --radius: 22px;
+  }
+ 
+  *{margin:0;padding:0;box-sizing:border-box;}
+ 
+  html{scroll-behavior:smooth;}
+ 
+  body{
+    font-family:'Montserrat', sans-serif;
+    color:var(--charcoal);
+    background:var(--ivory);
+    overflow-x:hidden;
+    line-height:1.7;
+  }
+ 
+  h1,h2,h3, .display{
+    font-family:'Yeseva One', serif;
+    font-weight:400;
+    letter-spacing:0.5px;
+  }
+ 
+  .script{
+    font-family:'Marck Script', cursive;
+    font-weight:400;
+  }
+ 
+  a{color:inherit;text-decoration:none;}
+ 
+  ::selection{background:var(--gold-soft); color:var(--charcoal);}
+ 
+  /* ---------- Ornament SVG helpers ---------- */
+  .corner-ornament{
+    position:absolute; width:90px; height:90px; opacity:0.55; z-index:1; pointer-events:none;
+  }
+  .corner-ornament.tl{top:14px; left:14px;}
+  .corner-ornament.tr{top:14px; right:14px; transform:scaleX(-1);}
+  .corner-ornament.bl{bottom:14px; left:14px; transform:scaleY(-1);}
+  .corner-ornament.br{bottom:14px; right:14px; transform:scale(-1,-1);}
+ 
+  .divider{
+    display:flex; align-items:center; justify-content:center;
+    gap:18px; margin:0 auto 30px; width:min(320px, 80%);
+  }
+  .divider svg{flex-shrink:0;}
+  .divider .line{flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--gold), transparent);}
+ 
+  section{
+    position:relative;
+    padding:70px 6vw;
+    overflow:hidden;
+  }
+ 
+  .eyebrow{
+    text-transform:uppercase;
+    letter-spacing:4px;
+    font-size:0.72rem;
+    color:var(--gold-deep);
+    font-weight:600;
+    text-align:center;
+    margin-bottom:14px;
+  }
+ 
+  .section-title{
+    text-align:center;
+    font-size:clamp(1.7rem, 6vw, 2.4rem);
+    margin-bottom:8px;
+    color:var(--charcoal);
+  }
+ 
+  .reveal{
+    opacity:0; transform:translateY(24px);
+    transition:opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible{opacity:1; transform:translateY(0);}
+ 
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1 !important; transform:none !important; transition:none !important;}
+    html{scroll-behavior:auto;}
+  }
+ 
+  /* ---------- Side nav dots (desktop only) ---------- */
+  .side-nav{
+    position:fixed; top:50%; right:20px; transform:translateY(-50%);
+    display:flex; flex-direction:column; gap:14px; z-index:60;
+  }
+  .side-nav button{
+    width:9px; height:9px; border-radius:50%;
+    border:1px solid var(--gold-deep); background:transparent;
+    cursor:pointer; padding:0; transition:all 0.35s ease;
+  }
+  .side-nav button.active{background:var(--gold-deep); width:11px; height:11px;}
+  @media (max-width:900px){ .side-nav{display:none;} }
+ 
+  /* ---------- Music toggle ---------- */
+  .music-toggle{
+    position:fixed; bottom:18px; right:18px; z-index:70;
+    width:50px; height:50px; border-radius:50%;
+    background:var(--white); border:1px solid var(--gold-soft);
+    box-shadow:var(--shadow-soft);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:transform 0.3s ease;
+  }
+  .music-toggle:hover{transform:scale(1.08);}
+  .music-toggle svg{width:20px; height:20px; fill:var(--gold-deep);}
+  .music-toggle.playing svg .bar{animation:eq 0.9s ease-in-out infinite;}
+  .music-toggle.playing svg .bar:nth-child(2){animation-delay:0.15s;}
+  .music-toggle.playing svg .bar:nth-child(3){animation-delay:0.3s;}
+  @keyframes eq{ 0%,100%{transform:scaleY(0.4);} 50%{transform:scaleY(1);} }
+ 
+  /* ================= HERO ================= */
+  .hero{
+    min-height:100svh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    background:
+      linear-gradient(180deg, rgba(251,247,239,0.4), rgba(251,247,239,0.85)),
+      repeating-linear-gradient(135deg, var(--beige) 0 2px, var(--ivory) 2px 40px);
+    padding:40px 6vw;
+  }
+  .hero .eyebrow{margin-bottom:20px; font-size:0.78rem;}
+  .hero h1{
+    font-size:clamp(1.9rem, 8vw, 3.6rem);
+    max-width:820px;
+    color:var(--charcoal);
+    margin-bottom:18px;
+  }
+  .hero p.sub{
+    max-width:480px; color:var(--taupe); font-size:0.98rem; margin-bottom:32px;
+  }
+  .hero .couple-preview{
+    font-size:clamp(1.6rem, 8vw, 2.3rem);
+    color:var(--gold-deep);
+    margin-bottom:40px;
+  }
+  .scroll-cue{
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    color:var(--taupe); font-size:0.72rem; letter-spacing:2px; text-transform:uppercase;
+    animation:bob 2.4s ease-in-out infinite;
+  }
+  @keyframes bob{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(10px);} }
+ 
+  /* ================= NAMES ================= */
+  .names-wrap{
+    display:flex; align-items:center; justify-content:center;
+    gap:clamp(16px,6vw,70px); flex-wrap:wrap; margin-top:16px;
+  }
+  .name-card{ text-align:center; }
+  .name-card .role{
+    text-transform:uppercase; letter-spacing:3px; font-size:0.68rem;
+    color:var(--taupe); margin-bottom:10px;
+  }
+  .name-card .name{
+    font-family:'Marck Script', cursive; font-size:clamp(2rem,9vw,3.4rem);
+    color:var(--charcoal);
+  }
+  .amp-ornament{width:50px; height:50px; opacity:0.8;}
+ 
+  /* ================= CARD helpers ================= */
+  .card{
+    background:var(--white);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-soft);
+    border:1px solid rgba(201,169,97,0.18);
+  }
+ 
+  /* ---------- Invitation message ---------- */
+  .invite-card{
+    max-width:680px; margin:0 auto; padding:36px clamp(20px,5vw,56px);
+    text-align:center;
+  }
+  .invite-card p{font-size:1rem; color:var(--charcoal); margin-bottom:20px;}
+  .invite-card .signature{font-family:'Marck Script',cursive; font-size:1.4rem; color:var(--gold-deep);}
+ 
+  /* ---------- Date / Calendar ---------- */
+  .cal-card{
+    max-width:420px; margin:0 auto; padding:36px clamp(18px,5vw,48px) 32px;
+    text-align:center;
+  }
+  .cal-lead{
+    font-family:'Marck Script', cursive;
+    font-size:1.6rem;
+    color:var(--gold-deep);
+    margin-bottom:16px;
+  }
+  .cal-sub{
+    font-size:0.9rem;
+    letter-spacing:1px;
+    color:var(--charcoal);
+    margin-bottom:22px;
+  }
+  .cal-sub b{color:var(--gold-deep); font-weight:600;}
+  .cal-month{
+    font-family:'Marck Script', cursive;
+    font-size:2.4rem;
+    color:var(--charcoal);
+    margin-bottom:20px;
+  }
+  .cal-weekdays{
+    display:grid; grid-template-columns:repeat(7,1fr);
+    border:1px solid var(--gold-soft); border-radius:40px;
+    padding:10px 2px; margin-bottom:16px;
+  }
+  .cal-weekdays span{
+    font-size:0.62rem; letter-spacing:0.5px; text-transform:uppercase;
+    color:var(--gold-deep); font-weight:600;
+  }
+  .cal-grid{
+    display:grid; grid-template-columns:repeat(7,1fr);
+    row-gap:12px;
+  }
+  .cal-day{
+    font-family:'Yeseva One', serif;
+    font-size:0.92rem; color:var(--charcoal);
+    display:flex; align-items:center; justify-content:center;
+    position:relative; height:32px;
+  }
+  .cal-day.empty{visibility:hidden;}
+  .cal-day.marked{color:var(--white); z-index:1;}
+  .cal-day.marked::before{
+    content:''; position:absolute; inset:0; margin:auto; width:28px; height:28px;
+    background:var(--heart); border-radius:50%; z-index:-1;
+  }
+  .cal-time{
+    margin-top:22px; padding-top:16px; border-top:1px solid var(--gold-soft);
+    font-size:1rem; color:var(--charcoal);
+  }
+ 
+  /* ---------- Venue ---------- */
+  .venue-grid{
+    display:flex; justify-content:center; max-width:640px; margin:0 auto;
+  }
+  .venue-info{padding:32px clamp(22px,5vw,44px); display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; width:100%;}
+  .venue-info h3{font-size:1.35rem; margin-bottom:10px;}
+  .venue-info p{color:var(--taupe); margin-bottom:20px;}
+  .btn{
+    display:inline-block; padding:14px 30px; border-radius:40px;
+    background:var(--gold-deep); color:var(--white); font-weight:600;
+    letter-spacing:1px; font-size:0.82rem; text-transform:uppercase;
+    transition:all 0.3s ease; border:none; cursor:pointer;
+    align-self:center;
+  }
+  .btn:hover{background:var(--charcoal); transform:translateY(-2px);}
+ 
+  /* ---------- Schedule (icon timeline, phone-friendly) ---------- */
+  .schedule-list{
+    max-width:420px; margin:0 auto;
+    display:flex; flex-direction:column; align-items:center;
+  }
+  .s-item{
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    padding-bottom:36px; position:relative; width:100%;
+  }
+  .s-item:last-child{padding-bottom:0;}
+  .s-item::after{
+    content:''; position:absolute; top:74px; bottom:14px; left:50%; width:1px;
+    background:linear-gradient(180deg, var(--gold-soft), transparent);
+  }
+  .s-item:last-child::after{display:none;}
+  .s-icon{
+    width:64px; height:64px; border-radius:50%;
+    background:var(--white); box-shadow:var(--shadow-soft);
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:14px; position:relative; z-index:1;
+  }
+  .s-icon svg{width:30px; height:30px;}
+  .s-time{font-family:'Yeseva One', serif; font-size:1.1rem; color:var(--gold-deep); margin-bottom:4px;}
+  .s-desc{color:var(--charcoal); font-size:0.95rem;}
+ 
+  /* ---------- Gallery ---------- */
+  .gallery-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; max-width:1000px; margin:0 auto;
+  }
+  @media (max-width:640px){ .gallery-grid{grid-template-columns:repeat(2,1fr);} }
+  .gallery-item{
+    aspect-ratio:1/1; border-radius:16px; overflow:hidden; position:relative;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg, var(--beige), var(--gold-soft));
+    box-shadow:var(--shadow-soft);
+    transition:transform 0.5s ease;
+  }
+  .gallery-item:nth-child(3n+2){background:linear-gradient(135deg, var(--ivory), var(--beige));}
+  .gallery-item:nth-child(3n){background:linear-gradient(135deg, var(--gold-soft), var(--white));}
+  .gallery-item:hover{transform:scale(1.03);}
+  .gallery-item .placeholder-icon{width:34px; height:34px; opacity:0.5;}
+  .gallery-item .cap{
+    position:absolute; bottom:10px; left:12px; font-size:0.68rem; letter-spacing:1px;
+    text-transform:uppercase; color:var(--gold-deep); opacity:0.75;
+  }
+ 
+  /* ---------- RSVP ---------- */
+  .rsvp-card{max-width:520px; margin:0 auto; padding:clamp(24px,6vw,48px);}
+  .form-row{margin-bottom:20px;}
+  .form-row label{
+    display:block; font-size:0.75rem; text-transform:uppercase; letter-spacing:1.5px;
+    color:var(--taupe); margin-bottom:8px;
+  }
+  .form-row input[type="text"],
+  .form-row input[type="tel"],
+  .form-row input[type="number"]{
+    width:100%; padding:13px 16px; border-radius:12px; border:1px solid var(--gold-soft);
+    background:var(--ivory); font-family:'Montserrat',sans-serif; font-size:16px; color:var(--charcoal);
+    transition:border 0.3s ease;
+  }
+  .form-row input:focus{outline:none; border-color:var(--gold-deep);}
+  .radio-group{display:flex; gap:12px; flex-wrap:wrap;}
+  .radio-option{
+    flex:1; min-width:140px; padding:14px; border-radius:12px; border:1px solid var(--gold-soft);
+    text-align:center; cursor:pointer; font-size:0.88rem; transition:all 0.25s ease;
+  }
+  .radio-option input{display:none;}
+  .radio-option.checked{background:var(--gold-deep); color:var(--white); border-color:var(--gold-deep);}
+  .rsvp-submit{width:100%; margin-top:6px;}
+  .rsvp-success{
+    display:none; text-align:center; padding:18px; color:var(--gold-deep); font-weight:600;
+  }
+  .rsvp-success.show{display:block;}
+ 
+  /* ---------- Contact ---------- */
+  .contact-grid{
+    display:flex; justify-content:center; gap:20px; flex-wrap:wrap; max-width:820px; margin:0 auto;
+  }
+  .contact-card{padding:28px 30px; text-align:center; min-width:200px; flex:1;}
+  .contact-card .role{color:var(--taupe); font-size:0.76rem; text-transform:uppercase; letter-spacing:2px; margin-bottom:8px;}
+  .contact-card .cname{font-size:1.08rem; margin-bottom:6px;}
+  .contact-card .cphone{color:var(--gold-deep); font-weight:600;}
+ 
+  /* ---------- Footer ---------- */
+  footer{
+    background:var(--charcoal); color:var(--ivory);
+    text-align:center; padding:56px 6vw 36px; position:relative;
+  }
+  footer h2{color:var(--gold-soft); font-size:clamp(1.3rem,6vw,2.1rem); margin-bottom:14px;}
+  footer .sub{color:rgba(251,247,239,0.55); font-size:0.82rem; margin-top:18px;}
+  footer .foot-ornament{opacity:0.4; margin:0 auto 22px;}
+ 
+  @media (max-width:600px){
+    section{padding:56px 6vw;}
+    .venue-info{padding:26px 20px;}
+    .contact-card{padding:22px 18px;}
+  }
+</style>
+</head>
+<body>
+ 
+<!-- Background music (replace src with your own royalty-free track) -->
+<audio id="bgMusic" loop>
+  <source src="wedding-music.mp3" type="audio/mpeg">
+</audio>
+ 
+<button class="music-toggle" id="musicToggle" aria-label="Әуенді қосу/өшіру">
+  <svg viewBox="0 0 24 24">
+    <rect class="bar" x="4" y="9" width="3" height="6" rx="1.5"></rect>
+    <rect class="bar" x="10.5" y="5" width="3" height="14" rx="1.5"></rect>
+    <rect class="bar" x="17" y="9" width="3" height="6" rx="1.5"></rect>
+  </svg>
+</button>
+ 
+<nav class="side-nav" id="sideNav">
+  <button data-target="hero" class="active" aria-label="Басты бет"></button>
+  <button data-target="names" aria-label="Есімдер"></button>
+  <button data-target="invitation" aria-label="Шақыру"></button>
+  <button data-target="datetime" aria-label="Күні"></button>
+  <button data-target="venue" aria-label="Мекен"></button>
+  <button data-target="schedule" aria-label="Бағдарлама"></button>
+  <button data-target="rsvp" aria-label="RSVP"></button>
+</nav>
+ 
+<!-- ================= HERO ================= -->
+<section class="hero" id="hero">
+  <svg class="corner-ornament tl" viewBox="0 0 120 120" fill="none"><use href="#ornCorner"/></svg>
+  <svg class="corner-ornament tr" viewBox="0 0 120 120" fill="none"><use href="#ornCorner"/></svg>
+  <svg class="corner-ornament bl" viewBox="0 0 120 120" fill="none"><use href="#ornCorner"/></svg>
+  <svg class="corner-ornament br" viewBox="0 0 120 120" fill="none"><use href="#ornCorner"/></svg>
+ 
+  <p class="eyebrow reveal visible">Ұзату тойы</p>
+  <h1 class="reveal visible">Ұзату тойына<br>шақырамыз!</h1>
+  <p class="sub reveal visible">Өміріміздегі ерекше де ұмытылмас сәтті сіздермен бөліскіміз келеді</p>
+  <p class="couple-preview script reveal visible">Айсұлу</p>
+  <div class="scroll-cue">
+    <span>Төмен түсіңіз</span>
+    <svg width="16" height="24" viewBox="0 0 16 24" fill="none"><path d="M8 1V22M8 22L1 15M8 22L15 15" stroke="#A2803E" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+</section>
+ 
+<!-- ================= NAMES ================= -->
+<section id="names">
+  <p class="eyebrow reveal">Жас жұбайлар</p>
+  <h2 class="section-title reveal">Той иелері</h2>
+  <div class="divider reveal"><span class="line"></span><svg width="26" height="26" viewBox="0 0 26 26"><use href="#ornDot"/></svg><span class="line"></span></div>
+  <div class="names-wrap reveal">
+    <div class="name-card">
+      <p class="role">Қалыңдық</p>
+      <p class="name">Айсұлу</p>
+    </div>
+    <svg class="amp-ornament" viewBox="0 0 60 60"><use href="#ornAmp"/></svg>
+    <div class="name-card">
+      <p class="role">Күйеу жігіт</p>
+      <p class="name">Бақыт</p>
+    </div>
+  </div>
+</section>
+ 
+<!-- ================= INVITATION MESSAGE ================= -->
+<section id="invitation" style="background:var(--beige);">
+  <p class="eyebrow reveal">Шын жүректен</p>
+  <h2 class="section-title reveal">Құрметті қонақтар</h2>
+  <div class="divider reveal"><span class="line"></span><svg width="26" height="26" viewBox="0 0 26 26"><use href="#ornDot"/></svg><span class="line"></span></div>
+  <div class="card invite-card reveal">
+    <p>Құрметті туыстар мен қымбатты достар!</p>
+    <p>Өміріміздегі ең маңызды да қуанышты сәттердің бірі — қызымыздың ұзату тойына сіздерді шын жүректен шақырамыз. Осы асыл дәстүрді бірге тойлап, тағдырдың осы бір ерекше сәтіне куә болуларыңызды қалаймыз.</p>
+    <p>Сіздердің қатысуыңыз біз үшін үлкен құрмет пен қуаныш болмақ.</p>
+    <p class="signature">Ізгі ниетпен, Мурат &amp; Гульмира</p>
+  </div>
+</section>
+ 
+<!-- ================= DATE / CALENDAR ================= -->
+<section id="datetime">
+  <p class="eyebrow reveal">Той күні</p>
+  <h2 class="section-title reveal">Қашан күтеміз?</h2>
+  <div class="divider reveal"><span class="line"></span><svg width="26" height="26" viewBox="0 0 26 26"><use href="#ornDot"/></svg><span class="line"></span></div>
+ 
+  <div class="card cal-card reveal">
+    <p class="cal-lead">Той салтанаты:</p>
+    <p class="cal-sub"><b>17 ҚАЗАН, 2026 ЖЫЛЫ</b><br>САҒАТ 17:00-ДЕ БАСТАЛАДЫ</p>
+    <p class="cal-month">Қазан</p>
+ 
+    <div class="cal-weekdays">
+      <span>ДС</span><span>СС</span><span>СР</span><span>БС</span><span>ЖМ</span><span>СБ</span><span>ЖС</span>
+    </div>
+    <div class="cal-grid">
+      <div class="cal-day empty">28</div>
+      <div class="cal-day empty">29</div>
+      <div class="cal-day empty">30</div>
+      <div class="cal-day">1</div>
+      <div class="cal-day">2</div>
+      <div class="cal-day">3</div>
+      <div class="cal-day">4</div>
+ 
+      <div class="cal-day">5</div>
+      <div class="cal-day">6</div>
+      <div class="cal-day">7</div>
+      <div class="cal-day">8</div>
+      <div class="cal-day">9</div>
+      <div class="cal-day">10</div>
+      <div class="cal-day">11</div>
+ 
+      <div class="cal-day">12</div>
+      <div class="cal-day">13</div>
+      <div class="cal-day">14</div>
+      <div class="cal-day">15</div>
+      <div class="cal-day">16</div>
+      <div class="cal-day marked">17</div>
+      <div class="cal-day">18</div>
+ 
+      <div class="cal-day">19</div>
+      <div class="cal-day">20</div>
+      <div class="cal-day">21</div>
+      <div class="cal-day">22</div>
+      <div class="cal-day">23</div>
+      <div class="cal-day">24</div>
+      <div class="cal-day">25</div>
+ 
+      <div class="cal-day">26</div>
+      <div class="cal-day">27</div>
+      <div class="cal-day">28</div>
+      <div class="cal-day">29</div>
+      <div class="cal-day">30</div>
+      <div class="cal-day">31</div>
+      <div class="cal-day empty"></div>
+    </div>
+ 
+    <p class="cal-time">Той сенбі күні, сағат 17:00-де басталады</p>
+  </div>
+</section>
+ 
+<!-- ================= VENUE ================= -->
+<section id="venue" style="background:var(--beige);">
+  <p class="eyebrow reveal">Той мекені</p>
+  <h2 class="section-title reveal">Қайда өтеді?</h2>
+  <div class="divider reveal"><span class="line"></span><svg width="26" height="26" viewBox="0 0 26 26"><use href="#ornDot"/></svg><span class="line"></span></div>
+  <div class="venue-grid reveal">
+    <div class="card venue-info">
+      <h3>«Grand Hall Saryozek»</h3>
+      <p>мерекелер сарайы<br>Сарыөзек ауылы, Алматы облысы</p>
+      <a class="btn" href="https://2gis.kz/almaty/geo/70000001095186404/77.959483,44.364566" target="_blank" rel="noopener">Жол көрсету</a>
+    </div>
+  </div>
+</section>
+ 
+<!-- ================= SCHEDULE ================= -->
+<section id="schedule">
+  <p class="eyebrow reveal">Той бағдарламасы</p>
+  <h2 class="section-title reveal">Той барысы</h2>
+  <div class="divider reveal"><span class="line"></span><svg width="26" height="26" viewBox="0 0 26 26"><use href="#ornDot"/></svg><span class="line"></span></div>
+ 
+  <div class="schedule-list reveal">
+    <div class="s-item">
+      <div class="s-icon"><svg viewBox="0 0 40 40" fill="none"><use href="#icnArch"/></svg></div>
+      <div class="s-time">17:00</div>
+      <div class="s-desc">Қонақтардың жиналуы</div>
+    </div>
+    <div class="s-item">
+      <div class="s-icon"><svg viewBox="0 0 40 40" fill="none"><use href="#icnTray"/></svg></div>
+      <div class="s-time">17:30</div>
+      <div class="s-desc">Фуршет</div>
+    </div>
+    <div class="s-item">
+      <div class="s-icon"><svg viewBox="0 0 40 40" fill="none"><use href="#icnBride"/></svg></div>
+      <div class="s-time">18:00</div>
+      <div class="s-desc">Тойдың басталуы</div>
+    </div>
+  </div>
+</section>
+ 
+<!-- ================= RSVP ================= -->
+<section id="rsvp">
+  <p class="eyebrow reveal">Қатысуыңызды растаңыз</p>
+  <h2 class="section-title reveal">RSVP</h2>
+  <div class="divider reveal"><span class="line"></span><svg width="26" height="26" viewBox="0 0 26 26"><use href="#ornDot"/></svg><span class="line"></span></div>
+ 
+  <form class="card rsvp-card reveal" id="rsvpForm">
+    <div class="form-row">
+      <label for="rname">Аты-жөніңіз</label>
+      <input type="text" id="rname" name="rname" placeholder="Мысалы: Асем Нұрланқызы" required>
+    </div>
+    <div class="form-row">
+      <label for="rguests">Қонақтар саны</label>
+      <input type="number" id="rguests" name="rguests" min="1" max="10" placeholder="1" required>
+    </div>
+    <div class="form-row">
+      <label for="rphone">Телефон нөміріңіз</label>
+      <input type="tel" id="rphone" name="rphone" placeholder="+7 (7__) ___-__-__" required>
+    </div>
+    <div class="form-row">
+      <label>Қатысасыз ба?</label>
+      <div class="radio-group">
+        <label class="radio-option checked">
+          <input type="radio" name="attendance" value="yes" checked>
+          Иә, келемін
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="attendance" value="no">
+          Өкінішке орай, келе алмаймын
+        </label>
+      </div>
+    </div>
+    <button type="submit" class="btn rsvp-submit">Жіберу</button>
+    <p class="rsvp-success" id="rsvpSuccess">Рақмет! Жауабыңыз қабылданды. Тойда көріскенше! ✓</p>
+  </form>
+</section>
+ 
+<!-- ================= CONTACT ================= -->
+<section id="contact" style="background:var(--beige);">
+  <p class="eyebrow reveal">Байланыс</p>
+  <h2 class="section-title reveal">Сұрақтарыңыз болса</h2>
+  <div class="divider reveal"><span class="line"></span><svg width="26" height="26" viewBox="0 0 26 26"><use href="#ornDot"/></svg><span class="line"></span></div>
+  <div class="contact-grid reveal">
+    <div class="card contact-card">
+      <p class="role">Ата-анасы</p>
+      <p class="cname">Мурат Солтанбаев</p>
+      <p class="cname">Гульмира Кабылбекова</p>
+      <p class="cphone">+7 (701) 189-46-67</p>
+      <p class="cphone">+7 (776) 071-55-49</p>
+    </div>
+  </section>
+ 
+<!-- ================= FOOTER ================= -->
+<footer id="footer">
+  <svg class="foot-ornament" width="120" height="40" viewBox="0 0 120 40"><use href="#ornDivider"/></svg>
+  <h2 class="script">Қуанышымызға ортақтасқандарыңызға рақмет!</h2>
+  <p class="sub">© 2026 — Айсұлу &amp; Бақыт &nbsp;•&nbsp; Махаббат пен бақыт тілейміз</p>
+</footer>
+ 
+<!-- ================= SVG SYMBOLS (Kazakh ornament motifs + schedule icons) ================= -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="ornCorner">
+      <path d="M10 10 C 10 40, 40 10, 60 10" stroke="#C9A961" stroke-width="1.4" fill="none"/>
+      <path d="M10 10 C 40 10, 10 40, 10 60" stroke="#C9A961" stroke-width="1.4" fill="none"/>
+      <circle cx="10" cy="10" r="4" fill="#C9A961"/>
+      <path d="M20 20 C 28 22, 22 28, 20 20 Z" fill="#C9A961" opacity="0.7"/>
+      <path d="M32 8 C 40 4, 40 16, 32 12 C 28 10, 28 6, 32 8 Z" fill="none" stroke="#C9A961" stroke-width="1.2"/>
+      <path d="M8 32 C 4 40, 16 40, 12 32 C 10 28, 6 28, 8 32 Z" fill="none" stroke="#C9A961" stroke-width="1.2"/>
+    </g>
+    <g id="ornDot">
+      <circle cx="13" cy="13" r="3" fill="#C9A961"/>
+      <path d="M13 2 C 18 6, 8 6, 13 2 Z" fill="#C9A961" opacity="0.6"/>
+      <path d="M13 24 C 18 20, 8 20, 13 24 Z" fill="#C9A961" opacity="0.6"/>
+      <path d="M2 13 C 6 8, 6 18, 2 13 Z" fill="#C9A961" opacity="0.6"/>
+      <path d="M24 13 C 20 8, 20 18, 24 13 Z" fill="#C9A961" opacity="0.6"/>
+    </g>
+    <g id="ornAmp">
+      <path d="M15 45 C 5 40, 5 20, 18 18 C 28 16, 28 28, 18 28 C 12 28, 12 20, 20 18" stroke="#A2803E" stroke-width="1.6" fill="none"/>
+      <path d="M45 45 C 55 40, 55 20, 42 18 C 32 16, 32 28, 42 28 C 48 28, 48 20, 40 18" stroke="#A2803E" stroke-width="1.6" fill="none"/>
+      <circle cx="30" cy="12" r="3.5" fill="#A2803E"/>
+    </g>
+    <g id="ornDivider">
+      <path d="M0 20 C 20 5, 40 35, 60 20 C 80 5, 100 35, 120 20" stroke="#FBF7EF" stroke-width="1.2" fill="none"/>
+      <circle cx="60" cy="20" r="3" fill="#FBF7EF"/>
+    </g>
+ 
+    <!-- Schedule icons -->
+    <g id="icnArch" stroke="#A2803E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 34V18 C10 10, 30 10, 30 18 V34"/>
+      <path d="M6 34H34"/>
+      <circle cx="20" cy="9" r="2.4" fill="#A2803E" stroke="none"/>
+      <path d="M13 12 C15 9, 17 9, 20 11 C23 9, 25 9, 27 12" />
+    </g>
+    <g id="icnTray" stroke="#A2803E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="20" cy="24" rx="15" ry="4"/>
+      <path d="M9 24 C9 15, 31 15, 31 24"/>
+      <path d="M18 11 C16 9, 16 6, 18 4" stroke-width="1.2"/>
+      <path d="M22 11 C24 9, 24 6, 22 4" stroke-width="1.2"/>
+    </g>
+    <g id="icnBride" stroke="#A2803E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="20" cy="12" r="4.5"/>
+      <path d="M8 35 C8 22, 32 22, 32 35"/>
+      <path d="M14 17 C10 22, 10 30, 12 35" stroke-width="1.1"/>
+      <path d="M26 17 C30 22, 30 30, 28 35" stroke-width="1.1"/>
+    </g>
+  </defs>
+</svg>
+ 
+<script>
+  // ---------- Scroll reveal ----------
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('visible'); }
+    });
+  }, {threshold:0.15});
+  revealEls.forEach(el=>io.observe(el));
+ 
+  // ---------- Side nav active state + scrolling ----------
+  const navButtons = document.querySelectorAll('.side-nav button');
+  const navTargets = Array.from(navButtons).map(b=>document.getElementById(b.dataset.target));
+  navButtons.forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const t = document.getElementById(b.dataset.target);
+      if(t) t.scrollIntoView({behavior:'smooth'});
+    });
+  });
+  const navObserver = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        navButtons.forEach(b=>b.classList.remove('active'));
+        const match = document.querySelector(`.side-nav button[data-target="${entry.target.id}"]`);
+        if(match) match.classList.add('active');
+      }
+    });
+  }, {threshold:0.5});
+  navTargets.forEach(t=>{ if(t) navObserver.observe(t); });
+ 
+  // ---------- RSVP radio styling ----------
+  const radioOptions = document.querySelectorAll('.radio-option');
+  radioOptions.forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      radioOptions.forEach(o=>o.classList.remove('checked'));
+      opt.classList.add('checked');
+      opt.querySelector('input').checked = true;
+    });
+  });
+ 
+  // ---------- RSVP form submit — Google Sheets-ке жібереді ----------
+  // ТӨМЕНДЕГІ URL-ды өз Google Apps Script веб-қосымшаңыздың сілтемесіне ауыстырыңыз.
+  const RSVP_SHEET_URL = 'https://script.google.com/macros/s/AKfycby_mtqtAwrAzozXrpnHSoqLJ1xzg5Sl-qU9XOlHwn204nxOCi8gOwA7Qm4jZsz0TBBW6g/exec';
+ 
+  const rsvpForm = document.getElementById('rsvpForm');
+  rsvpForm.addEventListener('submit', function(e){
+    e.preventDefault();
+ 
+    const submitBtn = rsvpForm.querySelector('.rsvp-submit');
+    const originalBtnText = submitBtn.textContent;
+    submitBtn.textContent = 'Жіберілуде...';
+    submitBtn.disabled = true;
+ 
+    const data = {
+      name: document.getElementById('rname').value,
+      guests: document.getElementById('rguests').value,
+      phone: document.getElementById('rphone').value,
+      attendance: rsvpForm.querySelector('input[name="attendance"]:checked').value === 'yes'
+        ? 'Иә, келемін' : 'Келе алмаймын',
+      submittedAt: new Date().toLocaleString('kk-KZ')
+    };
+ 
+    function showSuccess(){
+      document.getElementById('rsvpSuccess').classList.add('show');
+      rsvpForm.querySelectorAll('input[type="text"], input[type="number"], input[type="tel"]').forEach(i=>i.value='');
+      submitBtn.textContent = originalBtnText;
+      submitBtn.disabled = false;
+      setTimeout(()=>{
+        document.getElementById('rsvpSuccess').classList.remove('show');
+      }, 6000);
+    }
+ 
+    if(RSVP_SHEET_URL.indexOf('PASTE_YOUR') !== -1){
+      // Google Sheet әлі қосылмаған — тек демо режимде көрсетеді
+      showSuccess();
+      return;
+    }
+ 
+    fetch(RSVP_SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(data)
+    })
+    .then(()=> showSuccess())
+    .catch(()=> showSuccess());
+  });
+ 
+  // ---------- Music toggle ----------
+  const musicBtn = document.getElementById('musicToggle');
+  const audio = document.getElementById('bgMusic');
+  let playing = false;
+  musicBtn.addEventListener('click', ()=>{
+    if(!playing){
+      audio.play().catch(()=>{ /* file not provided yet — add your own mp3 in the audio tag above */ });
+      musicBtn.classList.add('playing');
+      playing = true;
+    } else {
+      audio.pause();
+      musicBtn.classList.remove('playing');
+      playing = false;
+    }
+  });
+</script>
+ 
+</body>
+</html>
